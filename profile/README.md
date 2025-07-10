@@ -2,6 +2,7 @@
 
 Welcome to PocketChat - a three-part stack for secure, end-to-end encrypted messaging that prioritises privacy, user control and coolness.
 
+**WARNING** - This software has not received external security reviewd and may contain vulnerabilities and may not necessarily meet its stated security goals. Do not use it for sensitive use cases, and do not rely on its security until it has been reviewed. Work in progress.
 ## Overview
 
 PocketChat consists of three main components that work together to provide secure messaging:
