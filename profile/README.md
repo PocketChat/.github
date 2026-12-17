@@ -2,14 +2,14 @@
 
 Welcome to PocketChat - a three-part stack for secure, end-to-end encrypted messaging that prioritises privacy, user control and coolness.
 
-**WARNING** - This software has not received external security reviewd and may contain vulnerabilities and may not necessarily meet its stated security goals. Do not use it for sensitive use cases, and do not rely on its security until it has been reviewed. Work in progress.
+**WARNING** - This software has not received external security review and may contain vulnerabilities and may not necessarily meet its stated security goals. Do not use it for sensitive use cases, and do not rely on its security until it has been reviewed. Work in progress.
 ## Overview
 
 PocketChat consists of three main components that work together to provide secure messaging:
 
 1. **[Drive Backend](https://github.com/pocketchat/drive-backend)** - Local API server handling encryption and storage
 2. **[Drive Frontend](https://github.com/pocketchat/drive-frontend)** - React/Next.js user interface
-3. **[Relay Server](https://github.com/pocketchat/relay-server)** - Zero-knowledge message relay service
+3. **[Relay Server](https://github.com/pocketchat/relay-server)** - Encrypted-message relay service
 
 If you haven't yet figured it out, one for each dot in our logo.
 
@@ -18,10 +18,10 @@ If you haven't yet figured it out, one for each dot in our logo.
 ### For Users
 
 1. **Visit the PocketChat website**: [pocketchat.joebroughton.tech](https://pocketchat.joebroughton.tech)
-2. **Follow the setup guide**: Complete step-by-step instructions for all platforms
-3. **Use the Drive Linker**: Automated setup script that coordinates all components
+2. **Coming soon**: The website's `launch-page` branch is a placeholder while setup instructions are being validated
+3. **For developers**: The Drive Linker coordinates the components, but the stack is not ready for sensitive use
 
-We host an optional default Relay Server instance for you, but feel free to set up your own! 
+We host an optional default Relay Server instance for you, but feel free to set up your own!
 
 Current relay status and version:&nbsp;
 ![PocketChat-Hosted Relay Status](https://img.shields.io/badge/dynamic/json?url=https://pocketchatrelay.joebroughton.tech/version&query=$.version&color=brightgreen&label=Version)
@@ -35,14 +35,14 @@ Each repository contains developer-focused documentation. Check out the READMEs 
 
 ### Security Model
 
-Checkout [SECURITY_MODEL.MD](https://github.com/PocketChat/Relay-Server/blob/master/SECURITY_MODEL.md) for the real detail.
+Check out the [backend protocol audit](https://github.com/PocketChat/Drive-Backend/blob/master/docs/PROTOCOL.md) and [relay security model](https://github.com/PocketChat/Relay-Server/blob/master/SECURITY_MODEL.md) for the real detail. The relay model's RSA message-encryption description is outdated.
 
-PocketChat implements a **zero-knowledge architecture**:
+PocketChat aims to keep message content private from the relay, though the relay still handles metadata needed to operate:
 
 - **End-to-End Encryption**: Messages encrypted client-side before transmission
-- **Multi-Layer Security**: AES + RSA for message transmission, and passkey-based local storage encryption
-- **Digital Signatures**: Cryptographic message authentication
-- **Local-First**: Sensitive data never leaves your device unencrypted
+- **Multi-Layer Security**: X25519 + AES for message content, RSA for identity signatures, and passkey-based local storage encryption
+- **Digital Signatures**: Messages are signed; signature verification is still being hardened
+- **Local-First**: Conversations are stored locally under passkey encryption
 
 ### Component Interaction
 
@@ -71,8 +71,8 @@ PocketChat implements a **zero-knowledge architecture**:
 1. **Message Creation**: User types message in Frontend
 2. **Local Encryption**: Backend encrypts with recipient's public key
 3. **Relay Transmission**: Encrypted message sent to Relay Server
-4. **Message Retrieval**: When online, recipient's backend polls Relay Server
-5. **Local Decryption**: Backend decrypts with recipient's private key and saves locally
+4. **Message Retrieval**: When online, recipient's frontend polls Relay Server
+5. **Local Decryption**: Backend decrypts with recipient's private key; messages can then be saved locally
 6. **Display**: Frontend displays decrypted message
 
 ## Repository Structure
@@ -81,7 +81,7 @@ PocketChat implements a **zero-knowledge architecture**:
 
 - **Language**: Python (FastAPI)
 - **Purpose**: Local encryption, key management, and storage
-- **Key Features**: Triple-layer encryption, digital signatures, local storage
+- **Key Features**: Message encryption, digital signatures, encrypted local storage
 
 ### [Drive Frontend](https://github.com/pocketchat/drive-frontend)
 
@@ -92,8 +92,8 @@ PocketChat implements a **zero-knowledge architecture**:
 ### [Relay Server](https://github.com/pocketchat/relay-server)
 
 - **Language**: Python (FastAPI + PostgreSQL)
-- **Purpose**: Zero-knowledge message relay
-- **Key Features**: Identity authentication, automatic cleanup, rate limiting
+- **Purpose**: Encrypted-message relay
+- **Key Features**: Identity authentication, public key bundles, pending message storage
 
 ### [Drive-Linker](https://github.com/pocketchat/drive-linker)
 
@@ -104,24 +104,20 @@ PocketChat implements a **zero-knowledge architecture**:
 ### [Website](https://github.com/pocketchat/pocket-chat-website)
 
 - **Language**: TypeScript (Next.js)
-- **Purpose**: Documentation and setup guides
-- **Key Features**: Interactive guides, multi-platform instructions
+- **Purpose**: Coming-soon page (`launch-page` branch) and draft documentation (`master`)
+- **Key Features**: Draft interactive guides, multi-platform instructions
 
 ## Version Compatibility
 
-All repositories use coordinated versioning:
-
-| Version | Backend  | Frontend | Relay    | Status  |
-| ------- | -------- | -------- | -------- | ------- |
-| 0.1.x   | ✅ 0.1.0 | ✅ 0.1.0 | ✅ 0.1.0 | Current |
+Versions are still evolving; check the individual repositories for compatibility before trying the stack.
 
 ## Contributing
 
-We welcome contributions! Each repository has detailed contributing guidelines:
+We welcome contributions! Start with the READMEs and issues in the relevant repositories:
 
-- [Backend Contributing Guide](https://github.com/pocketchat/drive-backend/blob/main/CONTRIBUTING.md)
-- [Frontend Contributing Guide](https://github.com/pocketchat/drive-frontend/blob/main/CONTRIBUTING.md)
-- [Relay Contributing Guide](https://github.com/pocketchat/relay-server/blob/main/CONTRIBUTING.md)
+- [Drive Backend](https://github.com/PocketChat/Drive-Backend)
+- [Drive Frontend](https://github.com/PocketChat/Drive-Frontend)
+- [Relay Server](https://github.com/PocketChat/Relay-Server)
 
 ### Coordinated Development
 
@@ -136,8 +132,8 @@ When contributing across repositories:
 
 Security is our top priority. Please review:
 
-- [Security Model Documentation](https://github.com/pocketchat/relay-server/blob/main/SECURITY_MODEL.md)
-- [Vulnerability Reporting](https://github.com/pocketchat/drive-backend/blob/main/SECURITY.md)
+- [Security Model Documentation](https://github.com/pocketchat/relay-server/blob/master/SECURITY_MODEL.md)
+- [Vulnerability Reporting](https://github.com/pocketchat/drive-backend/blob/master/SECURITY.md)
 
 ### Reporting Security Issues
 
@@ -149,16 +145,16 @@ Email: [joe@moored.to](mailto:joe@moored.to)
 
 All PocketChat components are licensed under the Apache License 2.0, which requires attribution and preserves copyright notices.
 
-- [Drive Backend License](https://github.com/pocketchat/drive-backend/blob/main/LICENSE)
-- [Drive Frontend License](https://github.com/pocketchat/drive-frontend/blob/main/LICENSE)
-- [Relay Server License](https://github.com/pocketchat/relay-server/blob/main/LICENSE)
-- [Website License](https://github.com/pocketchat/website/blob/main/LICENSE)
+- [Drive Backend License](https://github.com/pocketchat/drive-backend/blob/master/LICENSE)
+- [Drive Frontend License](https://github.com/pocketchat/drive-frontend/blob/master/LICENSE)
+- [Relay Server License](https://github.com/pocketchat/relay-server/blob/master/LICENSE)
+- [Website License](https://github.com/pocketchat/pocket-chat-website/blob/master/LICENSE)
 
 ## Community
 
 - **Issues**: Report bugs and request features in individual repositories
 - **Discussions**: General questions and community chat
-- **Documentation**: User guides at [pocketchat.joebroughton.tech](https://pocketchat.joebroughton.tech)
+- **Documentation**: Draft guides are in the [website repository](https://github.com/PocketChat/Pocket-Chat-Website); the coming-soon page is on `launch-page`
 
 ## Roadmap
 
